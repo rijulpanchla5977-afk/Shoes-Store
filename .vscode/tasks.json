@@ -1,0 +1,29 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Start Antigravity Backend",
+      "type": "shell",
+      "command": ".\\start-backend.bat",
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      "label": "Start Antigravity Frontend",
+      "type": "shell",
+      "command": ".\\start-frontend.bat",
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      "label": "Start Full Stack (Backend + Frontend)",
+      "type": "shell",
+      "command": ".\\start-all.bat",
+      "problemMatcher": [],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - RP Shoes</title>
+  <link href="https://fonts.googleapis.com/css2?family=Autour+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="background">
+    <div class="store-name">
+  <h1>GOC SHOES STORE</h1>
+    </div>
+    <header>
+      <div class="header-flex">
+        <nav>
+          <a href="index.html">Home</a>
+          <a href="men.html">Men</a>
+          <a href="woman.html">Women</a>
+          <a href="child.html">Child</a>
+          <a href="premium.html">Premium</a>
+          <a href="about.html">About</a>
+        </nav>
+        <div class="hamburger" title="Settings">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+    </header>
+    <section class="register-section">
+      <h2>Register</h2>
+      <form class="register-form" action="index.html" method="get">
+        <div class="form-group">
+          <label for="name">Name</label>
+          <input type="text" id="name" name="name" required>
+        </div>
+        <div class="form-group">
+          <label for="mobile">Mobile Number</label>
+          <input type="tel" id="mobile" name="mobile" pattern="[0-9]{10}" maxlength="10" required>
+        </div>
+        <div class="form-group">
+          <label for="email">Email ID</label>
+          <input type="email" id="email" name="email" required>
+        </div>
+        <div class="form-group">
+          <label for="country">Country</label>
+          <select id="country" name="country" required>
+            <option value="">Select Country</option>
+            <option value="India">India</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="state">State</label>
+          <select id="state" name="state" required>
+            <option value="">Select State</option>
+            <option value="Rajasthan">Rajasthan</option>
+            <option value="Gujarat">Gujarat</option>
+            <option value="Uttar Pradesh">Uttar Pradesh</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="district">District</label>
+          <select id="district" name="district" required>
+            <option value="">Select District</option>
+            <optgroup label="Rajasthan">
+              <option value="Jaipur">Jaipur</option>
+              <option value="Jodhpur">Jodhpur</option>
+              <option value="Udaipur">Udaipur</option>
+              <option value="Kota">Kota</option>
+            </optgroup>
+            <optgroup label="Gujarat">
+              <option value="Ahmedabad">Ahmedabad</option>
+              <option value="Surat">Surat</option>
+              <option value="Vadodara">Vadodara</option>
+              <option value="Rajkot">Rajkot</option>
+            </optgroup>
+            <optgroup label="Uttar Pradesh">
+              <option value="Lucknow">Lucknow</option>
+              <option value="Kanpur">Kanpur</option>
+              <option value="Varanasi">Varanasi</option>
+              <option value="Agra">Agra</option>
+            </optgroup>
+          </select>
+        </div>
+        <button type="submit">Register</button>
+      </form>
+    </section>
+  </div>
+</body>
+</html>
