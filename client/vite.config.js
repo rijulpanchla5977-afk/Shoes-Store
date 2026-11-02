@@ -9,11 +9,8 @@ export default defineConfig({
     host: true,
     proxy: {
       '/api': {
-        // PHP backend served by XAMPP at http://localhost/jod-shoes-store/backend-php
-        // Change this URL to match your XAMPP htdocs path
-        target: 'http://localhost',
+        target: process.env.VITE_DEV_BACKEND_URL || 'http://localhost:5001',
         changeOrigin: true,
-        rewrite: (path) => '/jod-shoes-store/backend-php' + path,
       },
     },
   },

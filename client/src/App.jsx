@@ -11,7 +11,6 @@ import Cart from './pages/Cart';
 import Checkout from './pages/Checkout';
 import Orders from './pages/Orders';
 import Contact from './pages/Contact';
-import Recommended from './pages/Recommended';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
 import AdminLogin from './pages/AdminLogin';
@@ -57,7 +56,7 @@ function App() {
           </MainLayout>
         }
       />
-      {['men', 'women', 'kids', 'premium', 'sports', 'sneakers', 'formal', 'casual', 'running', 'search', 'shop'].map((path) => (
+      {['men', 'women', 'kids', 'premium', 'sports', 'sneakers', 'formal', 'casual', 'running', 'search', 'shop', 'recommended'].map((path) => (
         <Route
           key={path}
           path={`/${path}`}

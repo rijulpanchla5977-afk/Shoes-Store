@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const Order = require('../models/Order');
 
 // Helper to generate custom Order ID (e.g. AG-ORD-74928)
@@ -42,21 +43,23 @@ const createOrder = async (req, res) => {
       orderStatus: 'Pending',
     };
 
-    try {
-      const order = new Order(orderData);
-      const createdOrder = await order.save();
-      return res.status(201).json(createdOrder);
-    } catch (dbErr) {
-      // In-memory fallback
-      console.warn('Saving order to in-memory store due to DB notice:', dbErr.message);
-      const fakeOrder = {
-        _id: `mem_${Date.now()}`,
-        ...orderData,
-        createdAt: new Date(),
-      };
-      memoryOrders.unshift(fakeOrder);
-      return res.status(201).json(fakeOrder);
+    if (mongoose.connection.readyState === 1) {
+      try {
+        const order = new Order(orderData);
+        const createdOrder = await order.save();
+        return res.status(201).json(createdOrder);
+      } catch (dbErr) {
+        // In-memory fallback
+      }
     }
+
+    const fakeOrder = {
+      _id: `mem_${Date.now()}`,
+      ...orderData,
+      createdAt: new Date(),
+    };
+    memoryOrders.unshift(fakeOrder);
+    return res.status(201).json(fakeOrder);
   } catch (error) {
     console.error('Order creation error:', error);
     res.status(500).json({ message: 'Failed to process order' });
@@ -69,9 +72,13 @@ const createOrder = async (req, res) => {
 const getAllOrders = async (req, res) => {
   try {
     let orders = [];
-    try {
-      orders = await Order.find({}).sort({ createdAt: -1 });
-    } catch (err) {
+    if (mongoose.connection.readyState === 1) {
+      try {
+        orders = await Order.find({}).sort({ createdAt: -1 });
+      } catch (err) {
+        orders = memoryOrders;
+      }
+    } else {
       orders = memoryOrders;
     }
 
@@ -79,7 +86,15 @@ const getAllOrders = async (req, res) => {
       orders = memoryOrders;
     }
 
-    res.json(orders);
+    res.json({
+      success: true,
+      orders,
+      data: {
+        orders,
+        total: orders.length,
+        totalPages: 1,
+      },
+    });
   } catch (error) {
     res.status(500).json({ message: 'Error retrieving orders' });
   }

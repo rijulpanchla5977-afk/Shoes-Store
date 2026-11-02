@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Send, Mail, User, MessageSquare, Sparkles, MapPin, Phone, CheckCircle2 } from 'lucide-react';
-import axios from 'axios';
+import api from '../services/api';
 import toast from 'react-hot-toast';
 
 const Contact = () => {
@@ -16,7 +16,7 @@ const Contact = () => {
     setSubmitting(true);
 
     try {
-      await axios.post('/api/contact', formData);
+      await api.post('/contact', formData);
       toast.success('Your message has been sent successfully!');
       setFormData({ fullName: '', email: '', message: '' });
     } catch (error) {

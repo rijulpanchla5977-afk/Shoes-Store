@@ -5,10 +5,11 @@
 
 import axios from 'axios';
 
-// Base URL from environment variable; falls back to XAMPP default
+// Base URL from environment variable; defaults to same-domain /api for Vercel production
 const BASE_URL =
+  import.meta.env.VITE_API_URL ||
   import.meta.env.VITE_API_BASE_URL ||
-  'http://localhost/jod-shoes-store/backend-php/api';
+  '/api';
 
 const api = axios.create({
   baseURL: BASE_URL,
@@ -17,7 +18,7 @@ const api = axios.create({
     'Content-Type': 'application/json',
     Accept: 'application/json',
   },
-  timeout: 1200,
+  timeout: 15000,
 });
 
 // ── Request Interceptor: attach JWT token ──────────────────
@@ -358,7 +359,7 @@ export const saveStoredOrders = (orders) => {
 export const authAPI = {
   register: async (data) => {
     try {
-      return await api.post('/auth/register.php', data);
+      return await api.post('/auth/register', data);
     } catch (err) {
       // Local fallback
       console.info('Backend unavailable, using client fallback registration');
@@ -406,7 +407,7 @@ export const authAPI = {
 
   login: async (data) => {
     try {
-      return await api.post('/auth/login.php', data);
+      return await api.post('/auth/login', data);
     } catch (err) {
       // Local fallback
       console.info('Backend unavailable, checking client fallback accounts');
@@ -485,24 +486,23 @@ export const authAPI = {
     }
   },
 
-  me: () => api.get('/auth/me.php'),
-  logout: () => api.post('/auth/logout.php'),
+  me: () => api.get('/auth/me'),
+  logout: () => api.post('/auth/logout'),
 };
 
 // ============================================================
 // Products
 // ============================================================
 export const productsAPI = {
-  list: (params = {}) => api.get('/products/list.php', { params }),
+  list: (params = {}) => api.get('/products', { params }),
   details: (idOrSlug) => {
-    const key = isNaN(Number(idOrSlug)) ? 'slug' : 'id';
-    return api.get('/products/details.php', { params: { [key]: idOrSlug } });
+    return api.get(`/products/${idOrSlug}`);
   },
-  create: (data) => api.post('/products/create.php', data),
-  update: (id, data) => api.put(`/products/update.php?id=${id}`, data),
-  delete: (id) => api.delete(`/products/delete.php?id=${id}`),
+  create: (data) => api.post('/products', data),
+  update: (id, data) => api.put(`/products/${id}`, data),
+  delete: (id) => api.delete(`/products/${id}`),
   upload: (formData) =>
-    api.post('/products/upload.php', formData, {
+    api.post('/products/upload', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     }),
 };
@@ -511,17 +511,17 @@ export const productsAPI = {
 // Categories
 // ============================================================
 export const categoriesAPI = {
-  list: () => api.get('/categories/list.php'),
+  list: () => api.get('/categories'),
 };
 
 // ============================================================
 // Cart (server-side, auth required)
 // ============================================================
 export const cartAPI = {
-  get: () => api.get('/cart/index.php'),
-  add: (data) => api.post('/cart/index.php', data),
-  update: (data) => api.put('/cart/index.php', data),
-  remove: (data) => api.delete('/cart/index.php', { data }),
+  get: () => api.get('/cart'),
+  add: (data) => api.post('/cart', data),
+  update: (data) => api.put('/cart', data),
+  remove: (data) => api.delete('/cart', { data }),
 };
 
 // ============================================================
@@ -530,7 +530,7 @@ export const cartAPI = {
 export const ordersAPI = {
   create: async (data) => {
     try {
-      return await api.post('/orders/create.php', data);
+      return await api.post('/orders', data);
     } catch (err) {
       console.info('Backend order creation offline, recording order to local store');
       const orders = getStoredOrders();
@@ -585,7 +585,7 @@ export const ordersAPI = {
 
   list: async (params = {}) => {
     try {
-      return await api.get('/orders/list.php', { params });
+      return await api.get('/orders', { params });
     } catch {
       const orders = getStoredOrders();
       return {
@@ -597,28 +597,28 @@ export const ordersAPI = {
     }
   },
 
-  details: (id) => api.get(`/orders/details.php?id=${id}`),
+  details: (id) => api.get(`/orders/${id}`),
 };
 
 // ============================================================
 // User & Addresses API
 // ============================================================
 export const userAPI = {
-  profile: () => api.get('/users/profile.php'),
-  updateProfile: (data) => api.put('/users/profile.php', data),
-  changePassword: (data) => api.put('/users/profile.php?action=change_password', data),
+  profile: () => api.get('/auth/me'),
+  updateProfile: (data) => api.put('/users/profile', data),
+  changePassword: (data) => api.put('/users/profile?action=change_password', data),
 };
 
 // ============================================================
 // Admin API
 // ============================================================
 export const adminAPI = {
-  dashboard: () => api.get('/admin/dashboard.php'),
+  dashboard: () => api.get('/admin/dashboard'),
 
   // Orders
   listOrders: async (params = {}) => {
     try {
-      return await api.get('/admin/orders.php', { params });
+      return await api.get('/orders', { params });
     } catch {
       const orders = getStoredOrders();
       return {
@@ -632,7 +632,7 @@ export const adminAPI = {
 
   updateOrder: async (id, data) => {
     try {
-      return await api.put(`/admin/orders.php?id=${id}`, data);
+      return await api.put(`/orders/${id}/status`, data);
     } catch {
       const orders = getStoredOrders();
       const idx = orders.findIndex((o) => o.id === id || o.order_number === id);
@@ -647,7 +647,7 @@ export const adminAPI = {
   // Users / Customers
   listUsers: async (params = {}) => {
     try {
-      return await api.get('/admin/users.php', { params });
+      return await api.get('/admin/customers', { params });
     } catch {
       const users = getStoredUsers();
       let filtered = [...users];
@@ -671,7 +671,7 @@ export const adminAPI = {
 
   toggleUser: async (id, data) => {
     try {
-      return await api.put(`/admin/users.php?id=${id}`, data);
+      return await api.put(`/admin/customers/${id}/toggle`, data);
     } catch {
       const users = getStoredUsers();
       const idx = users.findIndex((u) => u.id === id);
@@ -685,7 +685,7 @@ export const adminAPI = {
 
   updateUserPassword: async (id, newPassword) => {
     try {
-      return await api.put(`/admin/users.php?id=${id}`, { password: newPassword });
+      return await api.put(`/admin/customers/${id}/password`, { password: newPassword });
     } catch {
       const users = getStoredUsers();
       const idx = users.findIndex((u) => u.id === id);
@@ -699,21 +699,21 @@ export const adminAPI = {
   },
 
   // Products
-  listProducts: (params = {}) => api.get('/products/list.php', { params }),
-  createProduct: (data) => api.post('/products/create.php', data),
-  updateProduct: (id, data) => api.put(`/products/update.php?id=${id}`, data),
-  deleteProduct: (id) => api.delete(`/products/delete.php?id=${id}`),
+  listProducts: (params = {}) => api.get('/products', { params }),
+  createProduct: (data) => api.post('/products', data),
+  updateProduct: (id, data) => api.put(`/products/${id}`, data),
+  deleteProduct: (id) => api.delete(`/products/${id}`),
 
   // Categories
-  listCategories: () => api.get('/admin/categories.php'),
-  createCategory: (data) => api.post('/admin/categories.php', data),
-  updateCategory: (id, data) => api.put(`/admin/categories.php?id=${id}`, data),
-  deleteCategory: (id) => api.delete(`/admin/categories.php?id=${id}`),
+  listCategories: () => api.get('/categories'),
+  createCategory: (data) => api.post('/categories', data),
+  updateCategory: (id, data) => api.put(`/categories/${id}`, data),
+  deleteCategory: (id) => api.delete(`/categories/${id}`),
 
   // Messages
-  listMessages: () => api.get('/admin/messages.php'),
-  toggleMessage: (id, data) => api.put(`/admin/messages.php?id=${id}`, data),
-  deleteMessage: (id) => api.delete(`/admin/messages.php?id=${id}`),
+  listMessages: () => api.get('/contact'),
+  toggleMessage: (id, data) => api.put(`/contact/${id}`, data),
+  deleteMessage: (id) => api.delete(`/contact/${id}`),
 };
 
 export default api;

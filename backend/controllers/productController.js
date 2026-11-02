@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const Product = require('../models/Product');
 const sampleProducts = require('../utils/sampleProducts');
 
@@ -52,10 +53,12 @@ const getProducts = async (req, res) => {
     }
 
     let products = [];
-    try {
-      products = await Product.find(query).sort(sortOptions);
-    } catch (dbErr) {
-      console.warn('Database query failed, returning filtered sample products');
+    if (mongoose.connection.readyState === 1) {
+      try {
+        products = await Product.find(query).sort(sortOptions);
+      } catch (dbErr) {
+        console.warn('Database query failed, returning filtered sample products');
+      }
     }
 
     // Fallback to in-memory sample products if DB is empty or offline
@@ -73,10 +76,28 @@ const getProducts = async (req, res) => {
       if (sort === 'price-high-low') filtered.sort((a, b) => b.price - a.price);
       if (sort === 'ratings') filtered.sort((a, b) => b.ratings - a.ratings);
       if (sort === 'discount') filtered.sort((a, b) => b.discount - a.discount);
-      return res.json(filtered);
+      return res.json({
+        success: true,
+        products: filtered,
+        data: {
+          products: filtered,
+          total: filtered.length,
+          page: 1,
+          totalPages: 1,
+        },
+      });
     }
 
-    res.json(products);
+    res.json({
+      success: true,
+      products,
+      data: {
+        products,
+        total: products.length,
+        page: 1,
+        totalPages: 1,
+      },
+    });
   } catch (error) {
     console.error('Error fetching products:', error);
     res.status(500).json({ message: 'Error retrieving products' });
@@ -91,7 +112,7 @@ const getProductById = async (req, res) => {
     const productId = req.params.id;
     let product;
 
-    if (productId.match(/^[0-9a-fA-F]{24}$/)) {
+    if (mongoose.connection.readyState === 1 && productId.match(/^[0-9a-fA-F]{24}$/)) {
       product = await Product.findById(productId);
     }
 

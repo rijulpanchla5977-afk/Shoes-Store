@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const Contact = require('../models/Contact');
 
 let memoryContacts = [
@@ -30,25 +31,29 @@ const submitContact = async (req, res) => {
       return res.status(400).json({ message: 'Please provide name, email, and message' });
     }
 
-    try {
-      const contact = await Contact.create({
-        fullName,
-        email,
-        message,
-      });
-      return res.status(201).json({ success: true, message: 'Your message has been sent successfully!', contact });
-    } catch (dbErr) {
-      const newContact = {
-        _id: `c_${Date.now()}`,
-        fullName,
-        email,
-        message,
-        status: 'Unread',
-        createdAt: new Date(),
-      };
-      memoryContacts.unshift(newContact);
-      return res.status(201).json({ success: true, message: 'Your message has been sent successfully!', contact: newContact });
+    if (mongoose.connection.readyState === 1) {
+      try {
+        const contact = await Contact.create({
+          fullName,
+          email,
+          message,
+        });
+        return res.status(201).json({ success: true, message: 'Your message has been sent successfully!', contact });
+      } catch (dbErr) {
+        // Fall through to memory
+      }
     }
+
+    const newContact = {
+      _id: `c_${Date.now()}`,
+      fullName,
+      email,
+      message,
+      status: 'Unread',
+      createdAt: new Date(),
+    };
+    memoryContacts.unshift(newContact);
+    return res.status(201).json({ success: true, message: 'Your message has been sent successfully!', contact: newContact });
   } catch (error) {
     res.status(500).json({ message: 'Failed to submit contact message' });
   }
@@ -60,9 +65,13 @@ const submitContact = async (req, res) => {
 const getAllMessages = async (req, res) => {
   try {
     let messages = [];
-    try {
-      messages = await Contact.find({}).sort({ createdAt: -1 });
-    } catch (err) {
+    if (mongoose.connection.readyState === 1) {
+      try {
+        messages = await Contact.find({}).sort({ createdAt: -1 });
+      } catch (err) {
+        messages = memoryContacts;
+      }
+    } else {
       messages = memoryContacts;
     }
 
